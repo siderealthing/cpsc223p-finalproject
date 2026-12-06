@@ -1,21 +1,29 @@
 import entities
+import random
 
 class Enemy():
-    def __init__(self, 
-        name, 
-        max_health: int, 
-        intentions: None,
-        alive: bool = True,
-        ):
-
+    def __init__(self, enemy_type):
+        data = entities.enemies[enemy_type]
+        # name, 
+        # max_health: int, 
+        # intentions: None,
+        # alive: bool = True,
 
         # stats
-        self.name = name
-        self.alive = False
-        self.health = 0
-        self.intentions = intentions        # will be str in format Hit: "int", MultiHit: "(int x int)", Buff: "str", Debuff: "(str, int), Heal: "int"
-        self.move = None                    # will be one of the given intentions (int (attack) or str (de/buff))
+        # self.name = name
+        # self.alive = False
+        # self.health = max_health
+        # self.max_health = max_health
+        # self.intentions = intentions        # will be str in format Hit: "int", MultiHit: "(int x int)", Buff: "str", Debuff: "(str, int), Heal: "int"
+        # self.move = None                    # will be one of the given intentions (int (attack) or str (de/buff))
 
+        self.name = data["Name"]
+        self.max_health = data["Health"]
+        self.moves = data["Moves"]
+
+        self.intent = None
+        self.health = self.max_health
+        self.alive = False
 
         # in combat debuffs (int)
         
@@ -27,28 +35,34 @@ class Enemy():
 
     # move is choosen before enemy turn because thats how a turn based game works
     def choose_move(self):
-        # based on possible intentions and current state, choose a random ish move
-        # 
-        
-        self.move = None
+        weights = [move["Weight"] for move in self.moves]
+
+        self.intent = random.choices(self.moves, weights = weights, k = 1)[0].copy()
+        print(f"the move is: {self.intent}")
 
     def turn(self):
         # start of turn, do action, end of turn 
-        self.action(self.move)
-
-
-
+        # unfinished
+        self.action(self.intent)
 
 
     def action(self, action):
+        # unfinished
 
-        if action == int:
-            entities.active_character[0].receive_damage(self.attack(action))
+        match action["Type"]:
+            case "Attack":
+                damage = self.attack(action["Damage"])
+                entities.active_character[0].receive_damage(damage)
+            case "Multi Attack":
+                for i in range(action["Hits"]):
+                    damage = self.attack(action["Damage"])
+                    entities.active_character[0].receive_damage(damage)
+            case "Buff":
+                self.buff(action["Effect"], action["Amount"])
+
+            case "Debuff":
+                self.debuff(action["Effect"], action["Amount"])
         
-        # elif self.action == str:
-        #     if "Block" in action:
-        #         #self.blocking()
-
 
 
 
@@ -71,6 +85,13 @@ class Enemy():
             self.health = 0
             self.alive = False
 
+    def buff(self, effect, amount):
+        if effect == "Strength":
+            self.strength += amount
+
+    def debuff(self, effect, amount):
+        if effect == "Weak":
+            entities.active_character[0].weak += amount
 
 
 
