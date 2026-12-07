@@ -23,14 +23,45 @@ class Enemy():
 
         self.intent = None
         self.health = self.max_health
-        self.alive = False
+        self.alive = True
 
-        # in combat debuffs (int)
+        # in combat effects
+        self.effects = {
+                    "Block": 0,
+                    "Strength": 0,
+                    "Dexterity": 0,
+                    "Vulnerable": 0,
+                    "Weak": 0
+                }
+
+    def __repr__(self):
+        return f"enemy is {self.name:<15} hp: {self.max_health:<15} alive: {self.alive:<15} moves: {self.moves}"
+
+    def __str__(self):
+        intention = ""
+        if self.intent["Type"] == "Multi":
+            if "Damage" in self.intent:
+                intention += f"Attacks for {self.intent["Damage"]}  "
+            if "Block" in self.intent:
+                intention += f"Blocks for{self.intent["Block"]}  "
+            if "Debuff" in self.intent:
+                intention += f"Debuffs  "
         
+        elif self.intent["Type"] == "Attack":
+            intention += f"Attacks for {self.intent["Damage"]}"
+        elif self.intent["Type"] == "Multi Attack":
+                intention += f"Attacks for {self.intent["Damage"]}x{self.intent["Hits"]}"
+        elif self.intent["Type"] == "Block":
+            intention += f"Blocks"
+        elif self.intent["Type"] == "Buff":
+            intention += f"Buffs"
+        elif self.intent["Type"] == "Debuff":
+            intention += f"Debuffs"
+
         
-        # in combat buffs/powers (int or t/f)
-        self.block = 0
-        self.strength = 0
+            
+
+        return f"{self.name:<10} ({self.health}/{self.max_health}) | {intention}"
 
 
     # move is choosen before enemy turn because thats how a turn based game works
@@ -38,7 +69,7 @@ class Enemy():
         weights = [move["Weight"] for move in self.moves]
 
         self.intent = random.choices(self.moves, weights = weights, k = 1)[0].copy()
-        print(f"the move is: {self.intent}")
+        # print(f"the move is: {self.intent}")
 
     def turn(self):
         # start of turn, do action, end of turn 
@@ -67,27 +98,29 @@ class Enemy():
 
 
     def attack(self, attack):
-        damage = attack + self.strength
+        damage = attack + self.effects["Strength"]
         # weak/other stuff
         return damage
 
     def receive_damage(self, damage):
 
-        if damage < self.block:
-            self.block -= damage
+        if damage < self.effects["Block"]:
+            self.effects["Block"] -= damage
                 
-        elif damage >= self.block:
-            damage = damage - self.block
+        elif damage >= self.effects["Block"]:
+            damage = damage - self.effects["Block"]
             self.health -= damage
-            self.block = 0
+            self.effects["Block"] = 0
 
         if self.health < 1:
             self.health = 0
             self.alive = False
 
+        entities.check_enemy_deaths()
+
     def buff(self, effect, amount):
         if effect == "Strength":
-            self.strength += amount
+            self.effects["Strength"] += amount
 
     def debuff(self, effect, amount):
         if effect == "Weak":

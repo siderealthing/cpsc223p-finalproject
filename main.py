@@ -1,7 +1,29 @@
 # import climber
 import entities
+import other
 # import map
 # import enemy
+
+'''
+todo list
+    map system (going to next encounter, ending the game)
+    +/-     after battle system (card reward, next encounter (could be linked to map system?))
+    +      death system (player and enemy)
+    card system
+        energy
+        discard
+        exhaust
+    relic cases
+    buffs/debuffs
+    more cards/enemies/hard enemies/elites/bosses
+
+
+
+
+
+'''
+# todo
+# map system (going to next encounter, ending the game), death system (player and enemy), 
 
 
 # logic flow:
@@ -44,6 +66,26 @@ while True:
         # print("turn start!")
         entities.active_character[0].turn()
         # print("its my turn now!")
-        entities.list_of_enemies[0].turn()
+        i = 0
+        while i < len(entities.list_of_enemies):
+            # check_if_dead = len(entities.list_of_enemies)
+            entities.list_of_enemies[i].turn()
+            # if check_if_dead <= len(entities.list_of_enemies()): 
+            #     iter += 1
+            i += 1
+
+        # enemy turns now
+        entities.check_enemy_deaths()
+        if entities.active_character[0].alive == False:
+            break
+
+    if entities.active_character[0].alive == True:
+        # battle won -> card reward -> next encounter
+        print("yay you won")
+        other.combat_finish()
+        # break
+    else:
+        print("you died gg")
+        break
 
         
