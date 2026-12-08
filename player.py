@@ -1,6 +1,5 @@
 import entities
 from other import get_int_input
-import copy
 import random
 
 
