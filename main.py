@@ -16,6 +16,7 @@ todo list
     relic cases
     buffs/debuffs
     more cards/enemies/hard enemies/elites/bosses
+    exceptions/error handling
 
 
 
@@ -52,40 +53,56 @@ todo list
 # 	check player death
 #   check all enemy death (if so, begin card reward, go to next encounter)
 
-entities.update_encounter()
+# entities.update_encounter()
 entities.create_character()
+player = entities.active_character[0]
+current_stage = 1
+other.card_reward(3)
 # print(entities.list_of_enemies)
 
-while True:
+while player.alive and current_stage <= 4:
     # map loop (reset player (empty hand, discard, exhaust piles and place deck into draw pile for the upcoming fight) )
-    # entities.active_character[0].set_draw_pile()
-    entities.active_character[0].reset_all()
-    while( len(entities.list_of_enemies) > 0):
+    # map is easy encounter -> hard encounter -> rest site -> elite -> end
+    player.health = 50
+    if current_stage == 3:
+        # print("rest site")
+        other.rest_site()
+    else:
+        entities.update_encounter(current_stage)
+        player.reset_all()
+    
+    while player.alive and len(entities.list_of_enemies) > 0:
         # combat loop
         # just update turn counter, alternate turns, update character/enemy status, end when either player dies or no more enemies (pop enemies as they die)
         # print("turn start!")
-        entities.active_character[0].turn()
-        # print("its my turn now!")
-        i = 0
-        while i < len(entities.list_of_enemies):
-            # check_if_dead = len(entities.list_of_enemies)
-            entities.list_of_enemies[i].turn()
-            # if check_if_dead <= len(entities.list_of_enemies()): 
-            #     iter += 1
-            i += 1
-
-        # enemy turns now
+        player.turn()
         entities.check_enemy_deaths()
-        if entities.active_character[0].alive == False:
+
+        if not player.alive or not entities.list_of_enemies:
             break
 
-    if entities.active_character[0].alive == True:
+        for enemy in entities.list_of_enemies[:]:
+            if not player.alive:
+                break
+
+            if enemy.alive:
+                enemy.turn()
+
+        entities.check_enemy_deaths()
+
+        if player.alive == False:
+            break
+
+    if player.alive == True:
         # battle won -> card reward -> next encounter
-        print("yay you won")
-        other.combat_finish()
+        
+        if current_stage in (1,2):
+            other.combat_finish()
+        current_stage += 1
+        print("Next Floor")
         # break
     else:
-        print("you died gg")
+        print("You died!")
         break
 
         
