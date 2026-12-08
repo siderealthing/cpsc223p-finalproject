@@ -73,39 +73,41 @@ enemies = {
                                 {"Type": "Attack", "Damage": 14, "Weight": 50}]},
 }
 
-
-def create_character():
-    active_character.append( Player(max_health = 80) )
-    for i in range(4):
-        active_character[0].deck.append(cards["Strike"])
-        active_character[0].deck.append(cards["Just Win"])
-    active_character[0].deck.append(cards["Shockwave"])
-    active_character[0].deck.append(cards["Pommel Strike"])
-    active_character[0].deck.append(cards["Twin Strike"])
-    active_character[0].relics.append(relics["Burning Blood"])
-    # active_character[0].relics.append(relics["Neow's Lament"])
-
-def fill_enemey_list(difficulty):
-    easy_encounters = [
+easy_encounters = [
         ["Gremlin"],
         ["Slime"],
         ["Bandit"],
-        # ["Jaw Worm"],
-        # ["Gremlin", "Slime"]
-    ]
+]
 
-    hard_encounters = [
+hard_encounters = [
         ["Slaver"],
         ["Jaw Worm"],
-        # ["Jaw Worm", "Jaw Worm"],
         ["Gremlin", "Slime"]
-    ]
+]
 
-    elite_encounters = [
+elite_encounters = [
         ["Gremlin Nob"]
-    ]
+]
 
 
+
+def create_character():
+    active_character.append( Player(max_health = 80) )
+    for i in range(2):
+        active_character[0].deck.append(cards["Strike"])
+        active_character[0].deck.append(cards["Defend"])
+
+
+    # adding 3 random cards into deck at the start of game
+    excluded_cards = {"Strike", "Defend", "Bash", "Just Win"}
+    card_list = [card for card in cards if card not in excluded_cards]
+    options = []
+    options.extend(random.sample( card_list , k=3))
+
+    for index in range(len(options)):
+        active_character[0].deck.append( cards[options[index]])
+
+def fill_enemey_list(difficulty):
     if difficulty == "Easy":
         chosen_encounter = random.choice(easy_encounters)
     if difficulty == "Hard": 
@@ -130,11 +132,6 @@ def update_encounter(stage):
         list_of_enemies.extend(fill_enemey_list("Elite"))
 
 def check_enemy_deaths():
-    # for i, enemy in enumerate(list_of_enemies):
-    #     if enemy.alive == False:
-    #         list_of_enemies.pop(i)
-    #         print(f"{enemy.name} died :(")
-
     dead_enemies = [enemy for enemy in list_of_enemies if not enemy.alive]
     for enemy in dead_enemies:
         print(f"{enemy.name} died :(")

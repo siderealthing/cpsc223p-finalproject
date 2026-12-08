@@ -4,18 +4,6 @@ import random
 class Enemy():
     def __init__(self, enemy_type):
         data = entities.enemies[enemy_type]
-        # name, 
-        # max_health: int, 
-        # intentions: None,
-        # alive: bool = True,
-
-        # stats
-        # self.name = name
-        # self.alive = False
-        # self.health = max_health
-        # self.max_health = max_health
-        # self.intentions = intentions        # will be str in format Hit: "int", MultiHit: "(int x int)", Buff: "str", Debuff: "(str, int), Heal: "int"
-        # self.move = None                    # will be one of the given intentions (int (attack) or str (de/buff))
 
         self.name = data["Name"]
         self.max_health = data["Health"]
@@ -32,7 +20,7 @@ class Enemy():
                     "Dexterity": 0,
                     "Vulnerable": 0,
                     "Weak": 0
-                }
+        }
 
     def __repr__(self):
         return f"enemy is {self.name:<15} hp: {self.max_health:<15} alive: {self.alive:<15} moves: {self.moves}"
@@ -84,18 +72,17 @@ class Enemy():
     def choose_move(self):
         weights = [move["Weight"] for move in self.moves]
 
-        self.intent = random.choices(self.moves, weights = weights, k = 1)[0].copy()
+        self.intent = random.choices(self.moves, weights = weights, k = 1)[0]
         # print(f"the move is: {self.intent}")
 
     def turn(self):
         # start of turn, do action, end of turn 
-        # unfinished
         self.effects["Block"] = 0
         self.action(self.intent)
+        self.decrement_effects()
 
 
     def action(self, action):
-        # unfinished
         types = action["Type"]
         player = entities.active_character[0]
         if "Attack" in types:
@@ -120,8 +107,6 @@ class Enemy():
 
 
             
-        
-
 
 
     def attack(self, attack):
@@ -136,7 +121,6 @@ class Enemy():
         self.effects["Block"] += total_block
 
     def receive_damage(self, damage):
-        
 
         if self.effects["Vulnerable"] > 0:
             damage *= 1.5
@@ -155,7 +139,6 @@ class Enemy():
             self.health = 0
             self.alive = False
 
-        
 
         entities.check_enemy_deaths()
 
@@ -164,14 +147,15 @@ class Enemy():
     def buff(self, buffs):
         for effect, counter in buffs.items():
             self.effects[effect] += counter
-        # if effect == "Strength":
-        #     self.effects["Strength"] += amount
 
     def debuff(self, debuffs):
         for effect, counter in debuffs.items():
             entities.active_character[0].effects[effect] += counter
-        # if effect == "Weak":
-        #     entities.active_character[0].weak += amount
 
-
+    def decrement_effects(self):
+        for effect, counter in self.effects:
+            if effect in ["Strength", "Dexterity"]:
+                continue
+            if counter > 0:
+                self.effects[effect] -= 1
 
